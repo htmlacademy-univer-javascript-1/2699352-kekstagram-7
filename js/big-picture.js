@@ -1,3 +1,5 @@
+import { isEscapeKey } from './util.js';
+
 const COMMENTS_PER_PORTION = 5;
 
 const bigPictureElement = document.querySelector('.big-picture');
@@ -5,7 +7,7 @@ const bigPictureImgElement = bigPictureElement.querySelector('.big-picture__img 
 const likesCountElement = bigPictureElement.querySelector('.likes-count');
 const commentsCountElement = bigPictureElement.querySelector('.comments-count');
 const socialCommentsElement = bigPictureElement.querySelector('.social__comments');
-const commentTemplate = socialCommentsElement.querySelector('.social__comment');
+const commentTemplateElement = socialCommentsElement.querySelector('.social__comment');
 const socialCaptionElement = bigPictureElement.querySelector('.social__caption');
 const commentCountBlockElement = bigPictureElement.querySelector('.social__comment-count');
 const commentsLoaderElement = bigPictureElement.querySelector('.comments-loader');
@@ -15,7 +17,7 @@ let commentsShown = 0;
 let currentComments = [];
 
 const createComment = ({ avatar, name, message }) => {
-  const commentElement = commentTemplate.cloneNode(true);
+  const commentElement = commentTemplateElement.cloneNode(true);
 
   const pictureElement = commentElement.querySelector('.social__picture');
   pictureElement.src = avatar;
@@ -27,19 +29,13 @@ const createComment = ({ avatar, name, message }) => {
 };
 
 const renderComments = () => {
-  commentsShown += COMMENTS_PER_PORTION;
-
-  if (commentsShown >= currentComments.length) {
-    commentsLoaderElement.classList.add('hidden');
-    commentsShown = currentComments.length;
-  } else {
-    commentsLoaderElement.classList.remove('hidden');
-  }
+  commentsShown = Math.min(commentsShown + COMMENTS_PER_PORTION, currentComments.length);
+  commentsLoaderElement.classList.toggle('hidden', commentsShown >= currentComments.length);
 
   const fragment = document.createDocumentFragment();
   for (let i = 0; i < commentsShown; i++) {
-    const comment = createComment(currentComments[i]);
-    fragment.append(comment);
+    const commentElement = createComment(currentComments[i]);
+    fragment.append(commentElement);
   }
 
   socialCommentsElement.innerHTML = '';
@@ -57,7 +53,7 @@ const hideBigPicture = () => {
 };
 
 function onDocumentKeydown(evt) {
-  if (evt.key === 'Escape') {
+  if (isEscapeKey(evt)) {
     evt.preventDefault();
     hideBigPicture();
   }
@@ -75,6 +71,7 @@ const showBigPicture = (data) => {
   const { url, likes, comments, description } = data;
 
   bigPictureImgElement.src = url;
+  bigPictureImgElement.alt = description;
   likesCountElement.textContent = likes;
   socialCaptionElement.textContent = description;
 

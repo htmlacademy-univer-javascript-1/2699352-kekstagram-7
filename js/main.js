@@ -6,25 +6,25 @@ import { showAlert, debounce } from './util.js';
 import { showSuccessMessage, showErrorMessage } from './message.js';
 import { initFilters, getFilteredPictures } from './filter.js';
 
-const picturesContainer = document.querySelector('.pictures');
+const picturesContainerElement = document.querySelector('.pictures');
 let photos = [];
 
 const onPicturesContainerClick = (evt) => {
-  const thumbnail = evt.target.closest('[data-thumbnail-id]');
-  if (!thumbnail) {
+  const thumbnailElement = evt.target.closest('[data-thumbnail-id]');
+  if (!thumbnailElement) {
     return;
   }
 
   evt.preventDefault();
   const picture = photos.find(
-    (item) => item.id === Number(thumbnail.dataset.thumbnailId)
+    (item) => item.id === Number(thumbnailElement.dataset.thumbnailId)
   );
   if (picture) {
     showBigPicture(picture);
   }
 };
 
-setOnFormSubmit(async (data) => {
+const onFormSubmit = async (data) => {
   try {
     await sendData(data);
     hideModal();
@@ -32,7 +32,9 @@ setOnFormSubmit(async (data) => {
   } catch (err) {
     showErrorMessage();
   }
-});
+};
+
+setOnFormSubmit(onFormSubmit);
 
 const debouncedRenderThumbnails = debounce(renderThumbnails);
 
@@ -41,9 +43,8 @@ getData()
     photos = loadedPhotos;
     initFilters(loadedPhotos, debouncedRenderThumbnails);
     renderThumbnails(getFilteredPictures());
-    picturesContainer.addEventListener('click', onPicturesContainerClick);
+    picturesContainerElement.addEventListener('click', onPicturesContainerClick);
   })
   .catch((err) => {
     showAlert(err.message);
   });
-

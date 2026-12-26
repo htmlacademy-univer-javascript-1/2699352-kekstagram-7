@@ -1,4 +1,5 @@
 const PICTURES_COUNT = 10;
+const RANDOM_SORT_THRESHOLD = 0.5;
 const Filter = {
   DEFAULT: 'filter-default',
   RANDOM: 'filter-random',
@@ -9,7 +10,7 @@ const filterElement = document.querySelector('.img-filters');
 let currentFilter = Filter.DEFAULT;
 let pictures = [];
 
-const sortRandomly = () => Math.random() - 0.5;
+const sortRandomly = () => Math.random() - RANDOM_SORT_THRESHOLD;
 
 const sortByComments = (pictureA, pictureB) =>
   pictureB.comments.length - pictureA.comments.length;
@@ -26,23 +27,25 @@ const getFilteredPictures = () => {
 };
 
 const setOnFilterClick = (callback) => {
-  filterElement.addEventListener('click', (evt) => {
+  const onFilterElementClick = (evt) => {
     if (!evt.target.classList.contains('img-filters__button')) {
       return;
     }
 
-    const clickedButton = evt.target;
-    if (clickedButton.id === currentFilter) {
+    const clickedButtonElement = evt.target;
+    if (clickedButtonElement.id === currentFilter) {
       return;
     }
 
     filterElement
       .querySelector('.img-filters__button--active')
       .classList.remove('img-filters__button--active');
-    clickedButton.classList.add('img-filters__button--active');
-    currentFilter = clickedButton.id;
+    clickedButtonElement.classList.add('img-filters__button--active');
+    currentFilter = clickedButtonElement.id;
     callback(getFilteredPictures());
-  });
+  };
+
+  filterElement.addEventListener('click', onFilterElementClick);
 };
 
 const initFilters = (loadedPictures, callback) => {

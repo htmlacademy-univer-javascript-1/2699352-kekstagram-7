@@ -1,5 +1,6 @@
 import { resetScale } from './scale.js';
 import { initEffect, resetEffect } from './effect.js';
+import { isEscapeKey } from './util.js';
 
 const FILE_TYPES = ['jpg', 'jpeg', 'png'];
 const MAX_HASHTAG_COUNT = 5;
@@ -27,7 +28,7 @@ const hashtagFieldElement = formElement.querySelector('.text__hashtags');
 const commentFieldElement = formElement.querySelector('.text__description');
 const submitButtonElement = formElement.querySelector('.img-upload__submit');
 const photoPreviewElement = formElement.querySelector('.img-upload__preview img');
-const effectsPreviews = formElement.querySelectorAll('.effects__preview');
+const effectsPreviewElements = formElement.querySelectorAll('.effects__preview');
 
 const pristine = new Pristine(formElement, {
   classTo: 'img-upload__field-wrapper',
@@ -66,11 +67,11 @@ const isErrorMessageShown = () => Boolean(document.querySelector('.error'));
 
 const isValidType = (file) => {
   const fileName = file.name.toLowerCase();
-  return FILE_TYPES.some((it) => fileName.endsWith(it));
+  return FILE_TYPES.some((type) => fileName.endsWith(type));
 };
 
 function onDocumentKeydown(evt) {
-  if (evt.key === 'Escape' && !isTextFieldFocused() && !isErrorMessageShown()) {
+  if (isEscapeKey(evt) && !isTextFieldFocused() && !isErrorMessageShown()) {
     evt.preventDefault();
     hideModal();
   }
@@ -85,8 +86,8 @@ const onFileInputChange = () => {
 
   if (file && isValidType(file)) {
     photoPreviewElement.src = URL.createObjectURL(file);
-    effectsPreviews.forEach((preview) => {
-      preview.style.backgroundImage = `url('${photoPreviewElement.src}')`;
+    effectsPreviewElements.forEach((previewElement) => {
+      previewElement.style.backgroundImage = `url('${photoPreviewElement.src}')`;
     });
   }
   showModal();
@@ -109,7 +110,7 @@ const hasUniqueTags = (value) => {
 const hasValidCommentLength = (value) => value.length <= MAX_COMMENT_LENGTH;
 
 const setOnFormSubmit = (callback) => {
-  formElement.addEventListener('submit', async (evt) => {
+  const onFormElementSubmit = async (evt) => {
     evt.preventDefault();
     const isValid = pristine.validate();
 
@@ -118,7 +119,9 @@ const setOnFormSubmit = (callback) => {
       await callback(new FormData(formElement));
       toggleSubmitButton(false);
     }
-  });
+  };
+
+  formElement.addEventListener('submit', onFormElementSubmit);
 };
 
 pristine.addValidator(

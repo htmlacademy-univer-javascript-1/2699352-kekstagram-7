@@ -1,5 +1,9 @@
-const successTemplate = document.querySelector('#success').content.querySelector('.success');
-const errorTemplate = document.querySelector('#error').content.querySelector('.error');
+import { isEscapeKey } from './util.js';
+
+const MESSAGE_Z_INDEX = '100';
+
+const successTemplateElement = document.querySelector('#success').content.querySelector('.success');
+const errorTemplateElement = document.querySelector('#error').content.querySelector('.error');
 
 const hideMessage = () => {
   const messageElement = document.querySelector('.success') || document.querySelector('.error');
@@ -16,14 +20,14 @@ function onBodyClick(evt) {
 }
 
 function onDocumentKeydown(evt) {
-  if (evt.key === 'Escape') {
+  if (isEscapeKey(evt)) {
     evt.preventDefault();
     hideMessage();
   }
 }
 
 const showMessage = (messageElement, closeButtonClass) => {
-  messageElement.style.zIndex = '100';
+  messageElement.style.zIndex = MESSAGE_Z_INDEX;
   document.body.append(messageElement);
   document.addEventListener('keydown', onDocumentKeydown);
   document.body.addEventListener('click', onBodyClick);
@@ -31,11 +35,11 @@ const showMessage = (messageElement, closeButtonClass) => {
 };
 
 const showSuccessMessage = () => {
-  showMessage(successTemplate.cloneNode(true), '.success__button');
+  showMessage(successTemplateElement.cloneNode(true), '.success__button');
 };
 
 const showErrorMessage = () => {
-  showMessage(errorTemplate.cloneNode(true), '.error__button');
+  showMessage(errorTemplateElement.cloneNode(true), '.error__button');
 };
 
 export { showSuccessMessage, showErrorMessage };

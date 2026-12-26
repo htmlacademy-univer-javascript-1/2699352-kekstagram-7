@@ -1,43 +1,30 @@
 const ALERT_SHOW_TIME = 5000;
+const ALERT_Z_INDEX = '100';
 
-export const getRandomInteger = (min, max) => {
-  const lower = Math.ceil(Math.min(min, max));
-  const upper = Math.floor(Math.max(min, max));
-  return Math.floor(Math.random() * (upper - lower + 1) + lower);
-};
+const isEscapeKey = (evt) => evt.key === 'Escape';
 
-export const getRandomArrayElement = (elements) => elements[getRandomInteger(0, elements.length - 1)];
+const showAlert = (message) => {
+  const alertContainerElement = document.createElement('div');
+  alertContainerElement.style.zIndex = ALERT_Z_INDEX;
+  alertContainerElement.style.position = 'absolute';
+  alertContainerElement.style.left = '0';
+  alertContainerElement.style.top = '0';
+  alertContainerElement.style.right = '0';
+  alertContainerElement.style.padding = '10px 3px';
+  alertContainerElement.style.fontSize = '30px';
+  alertContainerElement.style.textAlign = 'center';
+  alertContainerElement.style.backgroundColor = 'red';
 
-export const createIdGenerator = () => {
-  let lastGeneratedId = 0;
-  return () => {
-    lastGeneratedId += 1;
-    return lastGeneratedId;
-  };
-};
+  alertContainerElement.textContent = message;
 
-export const showAlert = (message) => {
-  const alertContainer = document.createElement('div');
-  alertContainer.style.zIndex = '100';
-  alertContainer.style.position = 'absolute';
-  alertContainer.style.left = '0';
-  alertContainer.style.top = '0';
-  alertContainer.style.right = '0';
-  alertContainer.style.padding = '10px 3px';
-  alertContainer.style.fontSize = '30px';
-  alertContainer.style.textAlign = 'center';
-  alertContainer.style.backgroundColor = 'red';
-
-  alertContainer.textContent = message;
-
-  document.body.append(alertContainer);
+  document.body.append(alertContainerElement);
 
   setTimeout(() => {
-    alertContainer.remove();
+    alertContainerElement.remove();
   }, ALERT_SHOW_TIME);
 };
 
-export const debounce = (callback, timeoutDelay = 500) => {
+const debounce = (callback, timeoutDelay = 500) => {
   let timeoutId;
 
   return (...rest) => {
@@ -45,3 +32,5 @@ export const debounce = (callback, timeoutDelay = 500) => {
     timeoutId = setTimeout(() => callback.apply(this, rest), timeoutDelay);
   };
 };
+
+export { isEscapeKey, showAlert, debounce };
