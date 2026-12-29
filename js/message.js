@@ -12,6 +12,10 @@ const hideMessage = () => {
   document.body.removeEventListener('click', onBodyClick);
 };
 
+const onCloseButtonClick = () => {
+  hideMessage();
+};
+
 function onBodyClick(evt) {
   if (evt.target.closest('.success__inner') || evt.target.closest('.error__inner')) {
     return;
@@ -31,7 +35,7 @@ const showMessage = (messageElement, closeButtonClass) => {
   document.body.append(messageElement);
   document.addEventListener('keydown', onDocumentKeydown);
   document.body.addEventListener('click', onBodyClick);
-  messageElement.querySelector(closeButtonClass).addEventListener('click', hideMessage);
+  messageElement.querySelector(closeButtonClass).addEventListener('click', onCloseButtonClick);
 };
 
 const showSuccessMessage = () => {
